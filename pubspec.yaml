@@ -1,0 +1,42 @@
+name: padmavati_bangles
+description: "Padmavati Bangles - Vendor Management App"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management (recommended)
+  flutter_riverpod: ^2.5.1
+
+  # Networking
+  dio: ^5.5.0
+
+  # Local storage
+  shared_preferences: ^2.3.2
+
+  # WhatsApp / external links
+  url_launcher: ^6.3.0
+
+  # Formatting
+  intl: ^0.20.2
+
+  # UI niceties
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
