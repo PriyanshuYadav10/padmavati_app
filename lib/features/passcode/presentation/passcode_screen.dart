@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../settings/presentation/providers/settings_provider.dart';
-import '../../vendors/presentation/screens/home_screen.dart';
+import '../../shell/presentation/main_shell.dart';
 import 'widgets/passcode_keypad.dart';
 
 enum PasscodeMode { verify, create }
@@ -53,7 +53,7 @@ class _PasscodeScreenState extends ConsumerState<PasscodeScreen> {
       if (ok) {
         if (!mounted) return;
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const MainShell()),
         );
       } else {
         _fail('Incorrect passcode');

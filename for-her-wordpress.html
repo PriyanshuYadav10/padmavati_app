@@ -1,0 +1,385 @@
+<!-- ══════════════════════════════════════════════════════════════
+     PASTE THIS WHOLE THING INTO A "CUSTOM HTML" BLOCK IN WORDPRESS.
+     Change her name in the data-name="" attribute two lines below.
+     Everything is scoped to .pf — it cannot leak into your theme.
+     ══════════════════════════════════════════════════════════════ -->
+
+<div class="pf" data-name="">
+
+  <div class="pf-aurora"><i></i><i></i><i></i></div>
+  <div class="pf-vignette"></div>
+  <canvas class="pf-fx"></canvas>
+
+  <div class="pf-stage">
+
+    <!-- ACT 1 -->
+    <section class="pf-scene pf-on" data-scene="1">
+      <p class="pf-hint">this was written for one person</p>
+      <div class="pf-env">
+        <div class="pf-env-back"></div>
+        <div class="pf-env-front"></div>
+        <div class="pf-env-flap"></div>
+        <div class="pf-seal">&#10022;</div>
+      </div>
+    </section>
+
+    <!-- ACT 2 -->
+    <section class="pf-scene pf-lines" data-scene="2">
+      <p>I have rewritten this more times than I'll admit.</p>
+      <p>Every version said the same thing, badly.</p>
+      <p>So here it is, plainly &mdash; <span class="pf-accent">it has always been you.</span></p>
+      <button class="pf-tap" data-go="3">there's one more thing</button>
+    </section>
+
+    <!-- ACT 3 -->
+    <section class="pf-scene pf-deck" data-scene="3">
+      <div class="pf-card">
+        <p class="pf-quote"></p>
+        <div class="pf-dots"></div>
+      </div>
+      <p class="pf-swipe">tap the card</p>
+      <button class="pf-tap" data-go="4">ask me what I really came to ask</button>
+    </section>
+
+    <!-- ACT 4 -->
+    <section class="pf-scene" data-scene="4">
+      <h2 class="pf-question">Will you be mine?</h2>
+      <p class="pf-sub">take your time &middot; I'll wait</p>
+      <div class="pf-choices">
+        <button class="pf-yes">Yes</button>
+        <button class="pf-no">No</button>
+      </div>
+      <p class="pf-taunt"></p>
+    </section>
+
+    <!-- ACT 5 -->
+    <section class="pf-scene pf-final" data-scene="5">
+      <h2 class="pf-big">She said yes.</h2>
+      <p class="pf-close">Then I'm keeping every ordinary day with you<br>and calling it the good part of my life.</p>
+      <p class="pf-last"></p>
+      <p class="pf-stamp">sealed</p>
+    </section>
+
+  </div>
+</div>
+
+<style>
+/* Everything below is namespaced to .pf so no theme styles are touched. */
+.pf {
+  --pf-ink: #fbeef2;
+  --pf-muted: #c6b4c4;
+  --pf-rose: #ff6f9c;
+  --pf-gold: #f5cf7a;
+
+  position: relative;
+  width: 100%;
+  height: clamp(560px, 86vh, 880px);
+  overflow: hidden;
+  border-radius: 22px;
+  background: #0b0713;
+  color: var(--pf-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  isolation: isolate;
+  box-shadow: 0 30px 70px rgba(0,0,0,.35);
+}
+.pf *, .pf *::before, .pf *::after { box-sizing: border-box; }
+.pf p, .pf h2 { margin: 0; padding: 0; }
+
+/* background */
+.pf-aurora { position: absolute; inset: -25%; filter: blur(80px); opacity: .55; z-index: 0; }
+.pf-aurora i { position: absolute; display: block; border-radius: 50%; animation: pf-float 22s ease-in-out infinite alternate; }
+.pf-aurora i:nth-child(1) { width: 46%; padding-bottom: 46%; left: -6%; top: -8%; background: #5a2a6b; }
+.pf-aurora i:nth-child(2) { width: 42%; padding-bottom: 42%; right: -8%; top: 12%; background: #9c2f52; animation-duration: 27s; }
+.pf-aurora i:nth-child(3) { width: 40%; padding-bottom: 40%; left: 22%; bottom: -14%; background: #2b3f7a; animation-duration: 19s; }
+@keyframes pf-float { to { transform: translate3d(6%, -8%, 0) scale(1.15); } }
+
+.pf-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(6,4,12,.85) 100%); }
+.pf-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+/* scenes */
+.pf-stage { position: relative; z-index: 3; height: 100%; display: grid; place-items: center; padding: 7% 6%; }
+.pf-scene {
+  grid-area: 1 / 1; text-align: center; max-width: 620px; width: 100%;
+  opacity: 0; transform: translateY(22px) scale(.98); pointer-events: none; filter: blur(6px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.3,1), filter .9s ease;
+}
+.pf-scene.pf-on { opacity: 1; transform: none; pointer-events: auto; filter: none; }
+
+/* act 1 */
+.pf-hint { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--pf-muted);
+  margin-bottom: 2.2rem !important; animation: pf-breathe 3s ease-in-out infinite; }
+@keyframes pf-breathe { 50% { opacity: .25; } }
+.pf-env { position: relative; width: min(70%, 290px); aspect-ratio: 3 / 2; margin: 0 auto; cursor: pointer;
+  transition: transform .7s cubic-bezier(.2,.8,.3,1); filter: drop-shadow(0 24px 50px rgba(0,0,0,.6)); }
+.pf-env:hover { transform: translateY(-8px) rotate(-1deg); }
+.pf-env-back, .pf-env-front { position: absolute; inset: 0; border-radius: 8px;
+  background: linear-gradient(155deg, #f0dcc0, #cdae82); }
+.pf-env-front { z-index: 3; clip-path: polygon(0 40%, 50% 100%, 100% 40%, 100% 100%, 0 100%); }
+.pf-env-flap { position: absolute; inset: 0 0 auto 0; height: 60%;
+  background: linear-gradient(#f4e2c8, #d8bc93); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top; z-index: 4; border-radius: 8px 8px 0 0; transition: transform .75s ease-in-out; }
+.pf-env.pf-opened .pf-env-flap { transform: rotateX(180deg); z-index: 1; }
+.pf-seal { position: absolute; top: 44%; left: 50%; width: 52px; height: 52px; transform: translate(-50%,-50%);
+  border-radius: 50%; z-index: 5; background: radial-gradient(circle at 34% 28%, #ff7f96, #8d1f38);
+  box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 -2px 6px rgba(0,0,0,.3);
+  display: grid; place-items: center; color: #ffe6ec; font-size: 1.15rem;
+  transition: opacity .4s ease, transform .5s ease; }
+.pf-env.pf-opened .pf-seal { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(40deg); }
+
+/* act 2 */
+.pf-lines p { font-size: clamp(1.05rem, 3.2vw, 1.5rem); line-height: 1.85; font-style: italic;
+  margin-bottom: 1rem !important; opacity: 0; filter: blur(8px); transform: translateY(14px);
+  transition: opacity 1s ease, filter 1s ease, transform 1s ease; }
+.pf-lines p.pf-in { opacity: 1; filter: none; transform: none; }
+.pf-accent { color: var(--pf-gold); font-style: normal; letter-spacing: .04em; }
+
+/* act 3 */
+.pf-card { position: relative; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px; padding: 3rem 1.8rem 2.2rem; backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0,0,0,.45); cursor: pointer; overflow: hidden; }
+.pf-card::before { content: '\201C'; position: absolute; top: -.35em; left: .28em; font-size: 6rem;
+  line-height: 1; color: var(--pf-gold); opacity: .22; }
+.pf-quote { font-size: clamp(1rem, 3.2vw, 1.4rem); font-style: italic; line-height: 1.8; min-height: 5.4em;
+  display: grid; place-items: center; transition: opacity .55s ease, transform .55s ease, filter .55s ease; }
+.pf-quote.pf-out { opacity: 0; transform: translateY(-10px); filter: blur(6px); }
+.pf-dots { display: flex; gap: 7px; justify-content: center; margin-top: 1.5rem; }
+.pf-dots b { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.22); transition: all .4s ease; }
+.pf-dots b.pf-on { background: var(--pf-gold); width: 20px; border-radius: 3px; }
+.pf-swipe { margin-top: 1rem !important; font-size: .66rem; letter-spacing: .26em;
+  text-transform: uppercase; color: var(--pf-muted); opacity: .6; }
+
+/* act 4 */
+.pf-question { font-size: clamp(1.9rem, 7vw, 3.4rem); font-style: italic; line-height: 1.25;
+  margin-bottom: .5rem !important; font-weight: normal; text-shadow: 0 0 40px rgba(255,111,156,.35); }
+.pf-sub { color: var(--pf-muted); font-size: .78rem; letter-spacing: .26em; text-transform: uppercase;
+  margin-bottom: 2.4rem !important; }
+.pf-choices { position: relative; display: flex; gap: 1rem; justify-content: center; align-items: center; min-height: 90px; }
+.pf button { font-family: inherit; cursor: pointer; border: 0; border-radius: 999px; padding: .85rem 2.1rem;
+  font-size: 1rem; letter-spacing: .06em; line-height: 1.2; text-transform: none;
+  transition: transform .35s cubic-bezier(.2,.9,.3,1), box-shadow .35s ease, background .35s ease; }
+.pf-yes { background: linear-gradient(135deg, var(--pf-rose), #ff9b6a); color: #2a0713; font-weight: bold;
+  box-shadow: 0 10px 30px rgba(255,111,156,.4); }
+.pf-yes:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 16px 40px rgba(255,111,156,.6); }
+.pf-no { background: rgba(255,255,255,.07); color: var(--pf-muted); border: 1px solid rgba(255,255,255,.16); }
+.pf-no.pf-loose { position: absolute; }
+.pf-taunt { margin-top: 1.4rem !important; height: 1.4em; font-size: .88rem; color: var(--pf-gold);
+  font-style: italic; opacity: 0; transition: opacity .4s ease; }
+.pf-taunt.pf-show { opacity: .9; }
+
+/* act 5 */
+.pf-big { font-size: clamp(2rem, 8vw, 3.8rem); font-style: italic; font-weight: normal;
+  background: linear-gradient(120deg, var(--pf-gold), var(--pf-rose), var(--pf-gold));
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: pf-shine 5s linear infinite; }
+@keyframes pf-shine { to { background-position: 200% center; } }
+.pf-close { margin-top: 1.3rem !important; font-style: italic; font-size: clamp(.95rem,3vw,1.15rem); line-height: 1.8; }
+.pf-last { margin-top: 1.8rem !important; font-style: italic; color: var(--pf-gold);
+  font-size: clamp(.9rem,2.8vw,1.1rem); line-height: 1.7; }
+.pf-stamp { margin-top: 1.8rem !important; font-size: .68rem; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--pf-muted); }
+
+.pf-tap { display: inline-block; margin-top: 2.4rem; background: none !important; border: 0;
+  color: var(--pf-muted) !important; font-size: .7rem !important; letter-spacing: .28em;
+  text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,.25) !important;
+  border-radius: 0 !important; padding: 0 0 4px !important; box-shadow: none !important; }
+.pf-tap:hover { color: var(--pf-ink) !important; transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf *, .pf *::before, .pf *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  while (root && !root.classList.contains('pf')) root = root.previousElementSibling;
+  if (!root || root.dataset.pfReady) return;
+  root.dataset.pfReady = '1';
+
+  var $ = function (s) { return root.querySelector(s); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── her name: data-name="" on the wrapper, or ?name= in the URL ── */
+  var NAME = (root.dataset.name || '').trim() ||
+             (new URLSearchParams(location.search).get('name') || '').trim();
+  if (NAME) {
+    $('.pf-question').textContent = NAME + ', will you be mine?';
+    $('.pf-big').textContent = NAME + ' said yes.';
+  }
+
+  function show(n) {
+    root.querySelectorAll('.pf-scene').forEach(function (s) {
+      s.classList.toggle('pf-on', s.dataset.scene === String(n));
+    });
+  }
+
+  /* ── canvas: petals, and confetti on the yes ── */
+  var cv = $('.pf-fx'), ctx = cv.getContext('2d'), W = 0, H = 0, dpr = window.devicePixelRatio || 1;
+  var petals = [], confetti = [];
+  var COLORS = ['#ff8fb0', '#ffd6a5', '#f7b0c8', '#ffffff'];
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+
+  function sizeCanvas() {
+    var r = root.getBoundingClientRect();
+    W = cv.width = Math.max(1, r.width * dpr);
+    H = cv.height = Math.max(1, r.height * dpr);
+    cv.style.width = r.width + 'px';
+    cv.style.height = r.height + 'px';
+  }
+  sizeCanvas();
+  if (window.ResizeObserver) new ResizeObserver(sizeCanvas).observe(root);
+  else window.addEventListener('resize', sizeCanvas);
+
+  for (var i = 0; i < 24; i++) {
+    petals.push({
+      x: rand(0, 1), y: rand(0, 1), r: rand(3, 8) * dpr,
+      vy: rand(.2, .7) * dpr, vx: rand(-.25, .25) * dpr,
+      a: rand(0, 6.28), spin: rand(-.01, .01), o: rand(.25, .7),
+      c: COLORS[(Math.random() * COLORS.length) | 0], init: false
+    });
+  }
+
+  function burst(n) {
+    for (var i = 0; i < n; i++) {
+      var ang = rand(0, 6.28), sp = rand(4, 13) * dpr;
+      confetti.push({
+        x: W / 2, y: H * .45, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 4 * dpr,
+        r: rand(3, 7) * dpr, life: 1, a: rand(0, 6.28), spin: rand(-.15, .15),
+        c: COLORS[(Math.random() * COLORS.length) | 0]
+      });
+    }
+  }
+
+  function petal(p, size) {
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.quadraticCurveTo(size, 0, 0, size);
+    ctx.quadraticCurveTo(-size, 0, 0, -size);
+    ctx.fillStyle = p.c;
+    ctx.fill();
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      if (!p.init) { p.x *= W; p.y *= H; p.init = true; }
+      p.y += p.vy; p.x += p.vx + Math.sin(p.y * .004) * .4; p.a += p.spin;
+      if (p.y - p.r > H) { p.y = -p.r; p.x = rand(0, W); }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = p.o; petal(p, p.r); ctx.restore();
+    }
+    for (var j = confetti.length - 1; j >= 0; j--) {
+      var c = confetti[j];
+      c.vy += .22 * dpr; c.vx *= .99; c.x += c.vx; c.y += c.vy; c.a += c.spin; c.life -= .008;
+      if (c.life <= 0 || c.y > H + 40) { confetti.splice(j, 1); continue; }
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
+      ctx.globalAlpha = Math.max(c.life, 0); petal(c, c.r); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  if (!reduce) frame();
+
+  /* ── act 1 → 2 ── */
+  var env = $('.pf-env');
+  env.addEventListener('click', function () {
+    if (env.classList.contains('pf-opened')) return;
+    env.classList.add('pf-opened');
+    setTimeout(function () {
+      show(2);
+      root.querySelectorAll('.pf-lines p').forEach(function (p, i) {
+        setTimeout(function () { p.classList.add('pf-in'); }, 400 + i * 1100);
+      });
+    }, 900);
+  });
+
+  /* ── act 3: the quotes ── */
+  var QUOTES = [
+    "Some people arrive in your life like weather.<br>You arrived like a home I didn't know I'd left.",
+    "I don't want the grand version of you.<br>I want the sleepy one, the wrong-side-of-morning one,<br>the one nobody else is patient enough to wait for.",
+    "Loving you isn't a decision I made once.<br>It's one I keep making, happily, every single day.",
+    "You are not the person who completes me.<br>You are the person I'd choose even if I were already whole.",
+    "If forever is too big a word,<br>then give me tomorrow. And then the one after that.",
+    "Everyone talks about butterflies.<br>Nobody warns you about the quiet &mdash;<br>how easy it feels to simply exist beside the right person.",
+    "I have loved things that were beautiful.<br>You are the first that was also kind.",
+    "You turn the small hours into something worth staying awake for.",
+    "In a life full of noise, you are the one sound<br>I would never ask to be quieter.",
+    "I'm not asking for your whole life.<br>Just the seat next to you in it."
+  ];
+
+  var quote = $('.pf-quote'), dots = $('.pf-dots'), card = $('.pf-card'), qi = -1, timer = null;
+  QUOTES.forEach(function () { dots.appendChild(document.createElement('b')); });
+
+  function setQuote(next) {
+    quote.classList.add('pf-out');
+    setTimeout(function () {
+      qi = (next + QUOTES.length) % QUOTES.length;
+      quote.innerHTML = QUOTES[qi];
+      quote.classList.remove('pf-out');
+      Array.prototype.forEach.call(dots.children, function (d, i) {
+        d.classList.toggle('pf-on', i === qi);
+      });
+    }, reduce ? 0 : 550);
+  }
+  function autoPlay() {
+    clearInterval(timer);
+    timer = setInterval(function () { setQuote(qi + 1); }, 6500);
+  }
+  card.addEventListener('click', function () { setQuote(qi + 1); autoPlay(); });
+
+  root.querySelectorAll('.pf-tap').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var go = +b.dataset.go;
+      if (go === 3) { show(3); setQuote(0); autoPlay(); }
+      else { clearInterval(timer); show(go); }
+    });
+  });
+
+  /* ── act 4: the No that will not be caught ── */
+  var no = $('.pf-no'), yes = $('.pf-yes'), box = $('.pf-choices'), taunt = $('.pf-taunt');
+  var TAUNTS = [
+    'hmm. try the other one.',
+    'that button is shy.',
+    'it keeps moving. almost like it agrees with me.',
+    "it's not going to let you.",
+    'fine &mdash; I made it smaller. easier target, right?'
+  ];
+  var dodges = 0, scale = 1;
+
+  function dodge(e) {
+    if (e) e.preventDefault();
+    var b = box.getBoundingClientRect(), n = no.getBoundingClientRect();
+    if (!no.classList.contains('pf-loose')) {
+      no.style.width = n.width + 'px';
+      no.style.height = n.height + 'px';
+      no.classList.add('pf-loose');
+    }
+    no.style.left = rand(0, Math.max(b.width - n.width, 0)) + 'px';
+    no.style.top = rand(-100, 100) + 'px';
+    dodges++;
+    no.style.transform = 'scale(' + Math.max(.45, 1 - dodges * .12) + ')';
+    scale = Math.min(1.55, scale + .09);
+    yes.style.transform = 'scale(' + scale + ')';
+    taunt.innerHTML = TAUNTS[Math.min(dodges - 1, TAUNTS.length - 1)];
+    taunt.classList.add('pf-show');
+  }
+  no.addEventListener('mouseenter', dodge);
+  no.addEventListener('pointerdown', dodge);
+  no.addEventListener('click', function (e) { e.preventDefault(); });
+
+  /* ── act 4 → 5 ── */
+  yes.addEventListener('click', function () {
+    show(5);
+    $('.pf-last').innerHTML = "And that's it. That's the whole ask &mdash;<br>be the person I come home to.";
+    var d = new Date();
+    $('.pf-stamp').textContent = 'sealed · ' +
+      d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    if (reduce) return;
+    burst(150);
+    setTimeout(function () { burst(110); }, 420);
+    setTimeout(function () { burst(80); }, 900);
+  });
+})();
+</script>

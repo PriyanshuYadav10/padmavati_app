@@ -1,9 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ runtime notification permission (for FCM push) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Read the device address book to start a chat from a phone contact -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- Record voice messages -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Save media to gallery (Android 12L and below; 13+ uses scoped storage) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <application
         android:label="Padmavati Bangles"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Default channel FCM uses for notification-payload messages -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="wa_messages"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

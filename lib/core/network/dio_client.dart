@@ -8,6 +8,8 @@ class DioClient {
   DioClient._();
 
   static Dio create({String? authToken}) {
+    print('DioClient: Creating Dio instance with authToken: $authToken');
+    print('DioClient: Base URL: ${ApiConstants.baseUrl}');
     final dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,

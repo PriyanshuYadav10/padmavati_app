@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/vendors/data/vendor_remote_data_source.dart';
-import '../../features/vendors/data/vendor_repository.dart';
+import '../../features/contacts/data/contact_remote_data_source.dart';
+import '../../features/contacts/data/contact_repository.dart';
+import '../../features/whatsapp/data/wa_remote_data_source.dart';
+import '../../features/whatsapp/data/wa_repository.dart';
 import '../network/dio_client.dart';
 import '../storage/local_storage.dart';
 
@@ -13,7 +15,12 @@ final localStorageProvider = Provider<LocalStorage>((ref) {
 
 final dioProvider = Provider<Dio>((ref) => DioClient.create());
 
-final vendorRepositoryProvider = Provider<VendorRepository>((ref) {
+final contactRepositoryProvider = Provider<ContactRepository>((ref) {
   final dio = ref.watch(dioProvider);
-  return VendorRepository(VendorRemoteDataSource(dio));
+  return ContactRepository(ContactRemoteDataSource(dio));
+});
+
+final waRepositoryProvider = Provider<WaRepository>((ref) {
+  final dio = ref.watch(dioProvider);
+  return WaRepository(WaRemoteDataSource(dio));
 });

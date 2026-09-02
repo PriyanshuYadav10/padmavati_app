@@ -5,7 +5,6 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../passcode/presentation/passcode_screen.dart';
 import '../providers/settings_provider.dart';
-import '../widgets/message_templates_sheet.dart';
 
 /// Settings: local passcode management + WhatsApp message templates.
 /// No authentication / login — everything here is stored on-device.
@@ -73,20 +72,6 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _changePasscode(context),
                 ),
               ],
-            ],
-          ),
-          const SizedBox(height: 20),
-          _SectionTitle('WhatsApp'),
-          _SettingsCard(
-            children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const _LeadingIcon(Icons.message_rounded),
-                title: const Text('Message Templates'),
-                subtitle: Text('${settings.messageTemplates.length} saved'),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => MessageTemplatesSheet.show(context),
-              ),
             ],
           ),
           const SizedBox(height: 20),

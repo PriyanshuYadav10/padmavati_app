@@ -30,7 +30,7 @@ class AppColors {
   static const Color accentMagenta = Color(0xFFE6308A);
   static const Color accentTeal = Color(0xFF14A89C);
 
-  /// Cycled to give vendor avatars/tags varied brand colours.
+  /// Cycled to give contact avatars/tags varied brand colours.
   static const List<Color> accents = [
     primary,
     accentOrange,
@@ -75,8 +75,8 @@ class AppColors {
     colors: [Color(0xFFFFFFFF), Color(0xFFFFF0F7)],
   );
 
-  /// Deterministic accent for a given key (e.g. vendor name) so the same
-  /// vendor always gets the same colour.
+  /// Deterministic accent for a given key (e.g. contact name) so the same
+  /// contact always gets the same colour.
   static Color accentFor(String key) {
     if (key.isEmpty) return primary;
     final hash = key.codeUnits.fold<int>(0, (a, b) => a + b);

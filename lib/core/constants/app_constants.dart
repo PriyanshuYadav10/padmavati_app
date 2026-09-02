@@ -3,7 +3,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'Padmavati Bangles';
-  static const String appTagline = 'Vendor Management';
+  static const String appTagline = 'Contact Management';
 
   static const Duration splashDuration = Duration(seconds: 2);
 

@@ -1,6 +1,6 @@
 # Padmavati Bangles — Flutter App
 
-Vendor management mobile app. Clean Architecture, feature-based folders, Riverpod, Material 3 (light theme), branded from the Padmavati Bangles logo.
+Contact management mobile app. Clean Architecture, feature-based folders, Riverpod, Material 3 (light theme), branded from the Padmavati Bangles logo.
 
 ## Requirements
 - Flutter 3.35+ (developed on 3.41)
@@ -34,29 +34,29 @@ lib/
 ├── features/
 │   ├── splash/      animated splash + routing
 │   ├── passcode/    numeric keypad lock (verify / create)
-│   ├── vendors/
+│   ├── contacts/
 │   │   ├── data/        remote data source + repository
 │   │   └── presentation/ providers, screens (home, add/edit), widgets (card, whatsapp sheet)
 │   └── settings/    passcode management + message templates
 ├── shared/
 │   ├── widgets/     padmavati_logo, gradient_button, app_text_field, empty_state
-│   └── models/      vendor, app_settings
+│   └── models/      contact, app_settings
 └── main.dart
 ```
 
 ## State management (Riverpod)
 | Provider | Purpose |
 |----------|---------|
-| `vendorsProvider` | `AsyncNotifier<List<Vendor>>` — load + add/edit/delete |
+| `contactsProvider` | `AsyncNotifier<List<Contact>>` — load + add/edit/delete |
 | `searchQueryProvider` | live search text |
-| `filteredVendorsProvider` | instant client-side filtering across all fields |
-| `selectionProvider` | multi-select set of vendor ids |
+| `filteredContactsProvider` | instant client-side filtering across all fields |
+| `selectionProvider` | multi-select set of contact ids |
 | `settingsProvider` | local passcode + message templates |
 | `localStorageProvider` | overridden in `main()` with the initialised instance |
 
 ## Key flows
 - **App lock:** Splash reads `settingsProvider`; if passcode enabled → Passcode (verify) → Home, else → Home.
-- **WhatsApp:** select vendors → "Send WhatsApp" → compose (templates) → opens `wa.me` chats sequentially (WhatsApp allows one chat per deep link); invalid numbers are skipped and reported. Android `<queries>` for `https`/`tel` are declared in the manifest.
+- **WhatsApp:** select contacts → "Send WhatsApp" → compose (templates) → opens `wa.me` chats sequentially (WhatsApp allows one chat per deep link); invalid numbers are skipped and reported. Android `<queries>` for `https`/`tel` are declared in the manifest.
 - **Passcode:** 4-digit, stored locally via SharedPreferences; create flow asks to confirm.
 
 ## Branding

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A question for you</title>
+<style>
+  :root {
+    --ink: #fbeef2;
+    --muted: #c6b4c4;
+    --rose: #ff6f9c;
+    --gold: #f5cf7a;
+    --deep: #0b0713;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--deep);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ───────── background: slow aurora ───────── */
+  .aurora { position: fixed; inset: -20%; filter: blur(80px); opacity: .55; z-index: 0; }
+  .aurora i {
+    position: absolute; display: block; border-radius: 50%;
+    animation: float 22s ease-in-out infinite alternate;
+  }
+  .aurora i:nth-child(1) { width: 46vmax; height: 46vmax; left: -6%;  top: -8%;  background: #5a2a6b; }
+  .aurora i:nth-child(2) { width: 40vmax; height: 40vmax; right: -8%; top: 12%;  background: #9c2f52; animation-duration: 27s; }
+  .aurora i:nth-child(3) { width: 38vmax; height: 38vmax; left: 22%;  bottom: -14%; background: #2b3f7a; animation-duration: 19s; }
+  @keyframes float {
+    to { transform: translate3d(6%, -8%, 0) scale(1.15); }
+  }
+
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(6,4,12,.85) 100%);
+  }
+
+  canvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+
+  /* ───────── scene machinery ───────── */
+  main { position: relative; z-index: 3; height: 100%; display: grid; place-items: center; padding: 6vw; }
+
+  .scene {
+    grid-area: 1 / 1; text-align: center; max-width: 640px;
+    opacity: 0; transform: translateY(22px) scale(.98);
+    pointer-events: none; filter: blur(6px);
+    transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.3,1), filter .9s ease;
+  }
+  .scene.on { opacity: 1; transform: none; pointer-events: auto; filter: none; }
+
+  /* ───────── act 1: the envelope ───────── */
+  .hint {
+    font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 2.4rem;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { opacity: .25; } }
+
+  .envelope {
+    position: relative; width: min(78vw, 300px); aspect-ratio: 3 / 2;
+    margin: 0 auto; cursor: pointer;
+    transition: transform .7s cubic-bezier(.2,.8,.3,1);
+    filter: drop-shadow(0 24px 50px rgba(0,0,0,.6));
+  }
+  .envelope:hover { transform: translateY(-8px) rotate(-1deg); }
+
+  .env-back, .env-front {
+    position: absolute; inset: 0; border-radius: 8px;
+    background: linear-gradient(155deg, #f0dcc0, #cdae82);
+  }
+  .env-front {
+    z-index: 3;
+    clip-path: polygon(0 40%, 50% 100%, 100% 40%, 100% 100%, 0 100%);
+  }
+  .env-flap {
+    position: absolute; inset: 0 0 auto 0; height: 60%;
+    background: linear-gradient(#f4e2c8, #d8bc93);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top; z-index: 4;
+    border-radius: 8px 8px 0 0;
+    transition: transform .75s ease-in-out;
+  }
+  .opened .env-flap { transform: rotateX(180deg); z-index: 1; }
+
+  .seal {
+    position: absolute; top: 44%; left: 50%; width: 52px; height: 52px;
+    transform: translate(-50%,-50%); border-radius: 50%; z-index: 5;
+    background: radial-gradient(circle at 34% 28%, #ff7f96, #8d1f38);
+    box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 -2px 6px rgba(0,0,0,.3);
+    display: grid; place-items: center; color: #ffe6ec; font-size: 1.15rem;
+    transition: opacity .4s ease, transform .5s ease;
+  }
+  .opened .seal { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(40deg); }
+
+  /* ───────── act 2: the lines ───────── */
+  .lines p {
+    font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+    line-height: 1.85; font-style: italic;
+    margin-bottom: 1.1rem;
+    opacity: 0; filter: blur(8px); transform: translateY(14px);
+    transition: opacity 1s ease, filter 1s ease, transform 1s ease;
+  }
+  .lines p.in { opacity: 1; filter: none; transform: none; }
+  .lines .accent { color: var(--gold); font-style: normal; letter-spacing: .04em; }
+
+  /* ───────── act 2½: the quote deck ───────── */
+  .deck { position: relative; }
+  .card {
+    position: relative;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    padding: 3.2rem 2rem 2.4rem;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    cursor: pointer; overflow: hidden;
+  }
+  .card::before {
+    content: '\201C';
+    position: absolute; top: -.35em; left: .28em;
+    font-size: 7rem; line-height: 1; color: var(--gold); opacity: .22;
+  }
+  .quote {
+    font-size: clamp(1.1rem, 3.6vw, 1.5rem);
+    font-style: italic; line-height: 1.8; min-height: 5.4em;
+    display: grid; place-items: center;
+    transition: opacity .55s ease, transform .55s ease, filter .55s ease;
+  }
+  .quote.out { opacity: 0; transform: translateY(-10px); filter: blur(6px); }
+
+  .dots { display: flex; gap: 7px; justify-content: center; margin-top: 1.6rem; }
+  .dots b {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,.22); transition: all .4s ease;
+  }
+  .dots b.on { background: var(--gold); width: 20px; border-radius: 3px; }
+
+  .swipe { margin-top: 1.1rem; font-size: .68rem; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); opacity: .6; }
+
+  /* ───────── act 3: the question ───────── */
+  .question {
+    font-size: clamp(2rem, 8vw, 3.6rem);
+    font-style: italic; line-height: 1.25; margin-bottom: .6rem;
+    text-shadow: 0 0 40px rgba(255,111,156,.35);
+  }
+  .sub { color: var(--muted); font-size: .82rem; letter-spacing: .26em; text-transform: uppercase; margin-bottom: 2.6rem; }
+
+  .choices { position: relative; display: flex; gap: 1.1rem; justify-content: center; align-items: center; min-height: 90px; }
+
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 999px;
+    padding: .85rem 2.2rem; font-size: 1rem; letter-spacing: .06em;
+    transition: transform .35s cubic-bezier(.2,.9,.3,1), box-shadow .35s ease, background .35s ease;
+  }
+  .yes {
+    background: linear-gradient(135deg, var(--rose), #ff9b6a);
+    color: #2a0713; font-weight: bold;
+    box-shadow: 0 10px 30px rgba(255,111,156,.4);
+  }
+  .yes:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 16px 40px rgba(255,111,156,.6); }
+
+  .no {
+    background: rgba(255,255,255,.07); color: var(--muted);
+    border: 1px solid rgba(255,255,255,.16);
+  }
+  .no.loose { position: absolute; }
+
+  .taunt { margin-top: 1.6rem; height: 1.4em; font-size: .9rem; color: var(--gold); font-style: italic; opacity: 0; transition: opacity .4s ease; }
+  .taunt.show { opacity: .9; }
+
+  /* ───────── act 4: the yes ───────── */
+  .final .big {
+    font-size: clamp(2.2rem, 9vw, 4rem); font-style: italic;
+    background: linear-gradient(120deg, var(--gold), var(--rose), var(--gold));
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 5s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  .final p { margin-top: 1.4rem; font-style: italic; color: var(--ink); font-size: clamp(1rem,3.2vw,1.2rem); line-height: 1.8; }
+  .final .stamp { margin-top: 2rem; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+
+  .tap {
+    margin-top: 2.8rem; background: none; border: 0; color: var(--muted);
+    font-size: .72rem; letter-spacing: .28em; text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,.25); padding-bottom: 4px;
+  }
+  .tap:hover { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="vignette"></div>
+<canvas id="fx"></canvas>
+
+<main>
+  <!-- ACT 1 -->
+  <section class="scene on" id="s1">
+    <p class="hint">this was written for one person</p>
+    <div class="envelope" id="env">
+      <div class="env-back"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">✦</div>
+    </div>
+  </section>
+
+  <!-- ACT 2 -->
+  <section class="scene lines" id="s2">
+    <p>I have rewritten this more times than I'll admit.</p>
+    <p>Every version said the same thing, badly.</p>
+    <p>So here it is, plainly — <span class="accent">it has always been you.</span></p>
+    <button class="tap" id="toQ">there's one more thing</button>
+  </section>
+
+  <!-- ACT 2½ -->
+  <section class="scene deck" id="s2b">
+    <div class="card" id="card">
+      <p class="quote" id="quote"></p>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="swipe">tap the card</p>
+    <button class="tap" id="toQ2">ask me what I really came to ask</button>
+  </section>
+
+  <!-- ACT 3 -->
+  <section class="scene" id="s3">
+    <h1 class="question" id="qText">Will you be mine?</h1>
+    <p class="sub">take your time · I'll wait</p>
+    <div class="choices" id="choices">
+      <button class="yes" id="yes">Yes</button>
+      <button class="no" id="no">No</button>
+    </div>
+    <p class="taunt" id="taunt"></p>
+  </section>
+
+  <!-- ACT 4 -->
+  <section class="scene final" id="s4">
+    <h1 class="big" id="bigYes">She said yes.</h1>
+    <p>Then I'm keeping every ordinary day with you<br>and calling it the good part of my life.</p>
+    <p class="quote" id="lastQuote" style="min-height:4em;margin-top:2rem;color:var(--gold);font-size:clamp(.95rem,3vw,1.15rem)"></p>
+    <p class="stamp" id="stamp">sealed</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Personalise via the link: for-her.html?name=Aanya
+  const NAME = new URLSearchParams(location.search).get('name');
+  if (NAME) {
+    document.getElementById('qText').textContent = NAME + ', will you be mine?';
+    document.getElementById('bigYes').textContent = NAME + ' said yes.';
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = id => {
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+  };
+
+  /* ── canvas: drifting petals, plus a confetti burst on demand ── */
+  const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+  let W, H, petals = [], confetti = [];
+  const resize = () => {
+    W = cv.width = innerWidth * devicePixelRatio;
+    H = cv.height = innerHeight * devicePixelRatio;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  };
+  addEventListener('resize', resize); resize();
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const PETAL_COLORS = ['#ff8fb0', '#ffd6a5', '#f7b0c8', '#ffffff'];
+
+  for (let i = 0; i < 26; i++) {
+    petals.push({
+      x: rand(0, W), y: rand(0, H), r: rand(3, 8) * devicePixelRatio,
+      vy: rand(.2, .7) * devicePixelRatio, vx: rand(-.25, .25) * devicePixelRatio,
+      a: rand(0, 6.28), spin: rand(-.01, .01), o: rand(.25, .7),
+      c: PETAL_COLORS[(Math.random() * PETAL_COLORS.length) | 0]
+    });
+  }
+
+  function burst(n) {
+    for (let i = 0; i < n; i++) {
+      const ang = rand(0, 6.28), sp = rand(4, 15) * devicePixelRatio;
+      confetti.push({
+        x: W / 2, y: H * .45,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 4 * devicePixelRatio,
+        r: rand(3, 7) * devicePixelRatio, life: 1, a: rand(0, 6.28),
+        spin: rand(-.15, .15),
+        c: PETAL_COLORS[(Math.random() * PETAL_COLORS.length) | 0]
+      });
+    }
+  }
+
+  // a petal: two arcs meeting at a point
+  function petalPath(p, size) {
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.quadraticCurveTo(size, 0, 0, size);
+    ctx.quadraticCurveTo(-size, 0, 0, -size);
+    ctx.fillStyle = p.c;
+    ctx.fill();
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (const p of petals) {
+      p.y += p.vy; p.x += p.vx + Math.sin(p.y * .004) * .4; p.a += p.spin;
+      if (p.y - p.r > H) { p.y = -p.r; p.x = rand(0, W); }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.globalAlpha = p.o; petalPath(p, p.r); ctx.restore();
+    }
+
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i];
+      c.vy += .22 * devicePixelRatio; c.vx *= .99;
+      c.x += c.vx; c.y += c.vy; c.a += c.spin; c.life -= .008;
+      if (c.life <= 0 || c.y > H + 40) { confetti.splice(i, 1); continue; }
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
+      ctx.globalAlpha = Math.max(c.life, 0); petalPath(c, c.r); ctx.restore();
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  if (!reduce) frame();
+
+  /* ── ACT 1 → 2 ── */
+  const env = document.getElementById('env');
+  env.addEventListener('click', () => {
+    if (env.classList.contains('opened')) return;
+    env.classList.add('opened');
+    setTimeout(() => {
+      show('s2');
+      document.querySelectorAll('#s2 p').forEach((p, i) =>
+        setTimeout(() => p.classList.add('in'), 400 + i * 1100));
+    }, 900);
+  });
+
+  /* ── ACT 2½: the quotes ── */
+  const QUOTES = [
+    "Some people arrive in your life like weather.<br>You arrived like a home I didn't know I'd left.",
+    "I don't want the grand version of you.<br>I want the sleepy one, the wrong-side-of-morning one,<br>the one nobody else is patient enough to wait for.",
+    "Loving you isn't a decision I made once.<br>It's one I keep making, happily, every single day.",
+    "You are not the person who completes me.<br>You are the person I'd choose even if I were already whole.",
+    "If forever is too big a word,<br>then give me tomorrow. And then the one after that.",
+    "Everyone talks about butterflies.<br>Nobody warns you about the quiet —<br>how easy it feels to simply exist beside the right person.",
+    "I have loved things that were beautiful.<br>You are the first that was also kind.",
+    "You turn the small hours into something worth staying awake for.",
+    "In a life full of noise, you are the one sound<br>I would never ask to be quieter.",
+    "I'm not asking for your whole life.<br>Just the seat next to you in it."
+  ];
+
+  const quote = document.getElementById('quote'),
+        dots = document.getElementById('dots'),
+        card = document.getElementById('card');
+  let qi = -1, timer;
+
+  QUOTES.forEach(() => dots.appendChild(document.createElement('b')));
+
+  function setQuote(next) {
+    quote.classList.add('out');
+    setTimeout(() => {
+      qi = (next + QUOTES.length) % QUOTES.length;
+      quote.innerHTML = QUOTES[qi];
+      quote.classList.remove('out');
+      [...dots.children].forEach((d, i) => d.classList.toggle('on', i === qi));
+    }, reduce ? 0 : 550);
+  }
+
+  function autoPlay() {
+    clearInterval(timer);
+    timer = setInterval(() => setQuote(qi + 1), 6500);
+  }
+
+  card.addEventListener('click', () => { setQuote(qi + 1); autoPlay(); });
+
+  document.getElementById('toQ').addEventListener('click', () => {
+    show('s2b');
+    setQuote(0);
+    autoPlay();
+  });
+
+  document.getElementById('toQ2').addEventListener('click', () => {
+    clearInterval(timer);
+    show('s3');
+  });
+
+  /* ── ACT 3: the No that will not be caught ── */
+  const no = document.getElementById('no'),
+        yes = document.getElementById('yes'),
+        box = document.getElementById('choices'),
+        taunt = document.getElementById('taunt');
+
+  const TAUNTS = [
+    'hmm. try the other one.',
+    'that button is shy.',
+    'it keeps moving. almost like it agrees with me.',
+    "it's not going to let you.",
+    'fine — I made it smaller. easier target, right?'
+  ];
+  let dodges = 0, scale = 1;
+
+  function dodge(e) {
+    if (e) e.preventDefault();
+    const b = box.getBoundingClientRect(), n = no.getBoundingClientRect();
+
+    if (!no.classList.contains('loose')) {
+      no.style.width = n.width + 'px';
+      no.style.height = n.height + 'px';
+      no.classList.add('loose');
+    }
+
+    const padX = Math.max(b.width - n.width, 0), padY = 120;
+    no.style.left = rand(0, padX) + 'px';
+    no.style.top = rand(-padY, padY) + 'px';
+
+    dodges++;
+    no.style.transform = 'scale(' + Math.max(.45, 1 - dodges * .12) + ')';
+    scale = Math.min(1.55, scale + .09);
+    yes.style.transform = 'scale(' + scale + ')';
+
+    taunt.textContent = TAUNTS[Math.min(dodges - 1, TAUNTS.length - 1)];
+    taunt.classList.add('show');
+  }
+
+  no.addEventListener('mouseenter', dodge);
+  no.addEventListener('pointerdown', dodge);   // phones get the joke too
+  no.addEventListener('click', e => e.preventDefault());
+
+  /* ── ACT 3 → 4 ── */
+  yes.addEventListener('click', () => {
+    show('s4');
+    document.getElementById('lastQuote').innerHTML =
+      "And that's it. That's the whole ask —<br>be the person I come home to.";
+    const d = new Date();
+    document.getElementById('stamp').textContent =
+      'sealed · ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    if (reduce) return;
+    burst(160);
+    setTimeout(() => burst(120), 420);
+    setTimeout(() => burst(90), 900);
+  });
+})();
+</script>
+
+</body>
+</html>

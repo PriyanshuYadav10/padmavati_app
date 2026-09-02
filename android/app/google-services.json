@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "47398843432",
+    "project_id": "padmavati-bangles",
+    "storage_bucket": "padmavati-bangles.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:47398843432:android:dd613cb2499be5ed73311d",
+        "android_client_info": {
+          "package_name": "com.padmavati.padmavati_bangles"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBg9Vgo0TERME8SwA2Rtjti1VJO4AcPi7g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
